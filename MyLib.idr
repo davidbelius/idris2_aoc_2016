@@ -2,6 +2,14 @@ module MyLib
 
 import Data.List1
 import Data.Vect
+import Data.String
+
+-- day1
+public export
+parsePositiveCrash : String -> Int
+parsePositiveCrash lenStr = case (Data.String.parsePositive lenStr) of
+                              Just n  => n
+                              Nothing => assert_total $ idris_crash "no parse"
 
 
 -- day 1

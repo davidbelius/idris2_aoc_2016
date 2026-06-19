@@ -5,10 +5,6 @@ import Data.Vect
 
 import MyLib
 
-parseLen : String -> Int
-parseLen lenStr = case (Data.String.parsePositive lenStr) of
-                     Just n  => n
-                     Nothing => assert_total $ idris_crash "no parse"
 
 data TurnDir = L | R
 
@@ -18,7 +14,7 @@ strToTurnDir "R" = R
 strToTurnDir _   = assert_total $ idris_crash "no parse"
 
 parseStep : String -> (TurnDir,Int)
-parseStep stepStr = (strToTurnDir $ substr 0 1 stepStr, parseLen $ substr 1 (length stepStr) stepStr)
+parseStep stepStr = (strToTurnDir $ substr 0 1 stepStr, parsePositiveCrash $ substr 1 (length stepStr) stepStr)
 
 parseInput : String -> List (TurnDir,Int)
 parseInput cts = map parseStep $ forget $ Data.String.split (==',') $ trimSpaces cts

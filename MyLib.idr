@@ -5,13 +5,37 @@ import Data.Vect
 import Data.String
 import Decidable.Equality
 
+-- Day 4
+public export
+both : (a->b) -> (a,a) -> (b,b)
+both f = bimap f f
+
+-- Not used
+public export
+wordsBy : Char -> String -> List1 String
+wordsBy delim = split (==delim)
+
+-- Day 4
+public export
+breakOnLast : (Char -> Bool) -> String -> (String,String)
+breakOnLast f = swap . (both reverse) . (break f) . reverse
+
+-- Day 4
+public export
+unpackToVect : String -> (n ** Vect n Char)
+unpackToVect s = let l = unpack s
+                  in (length l ** fromList l)
+
 -- day1
 public export
 parsePositiveCrash : String -> Int
 parsePositiveCrash lenStr = case (Data.String.parsePositive lenStr) of
                               Just n  => n
                               Nothing => assert_total $ idris_crash "no parse"
-
+-- Day 4
+public export
+parseNonNegative : String -> Maybe Int
+parseNonNegative = parsePositive
 
 -- day 1
 -- Scanl for List input and List1 ouput
@@ -20,10 +44,16 @@ scanl : (b->a->b) -> b -> List a -> List1 b
 scanl _ x [] = x ::: []
 scanl f x (y::ys) = x ::: (forget $ scanl f (f x y) ys)
 
+
+-- Day 4
+public export
+trim : Char -> String -> String
+trim c = pack . filter (/=c) . unpack
+
 -- day 1
 public export
 trimSpaces : String -> String
-trimSpaces = pack . filter (/=' ') . unpack
+trimSpaces = trim ' '
 
 -- day1 day2
 public export
@@ -95,7 +125,7 @@ namespace ListToNTuple
 -- day 3
 namespace VectToNTuple
     export
-    cast :  (Vect n t)-> {auto 0 p: LTE 2 n} -> NTuple n t
+    cast :  (Vect n t) -> {auto 0 p: LTE 2 n} -> NTuple n t
     cast = vectToNTuple
 
 -- day 3

@@ -3,6 +3,7 @@ module MyLib
 import Data.List1
 import Data.Vect
 import Data.String
+import Decidable.Equality
 
 -- day1
 public export
@@ -49,7 +50,76 @@ firstPairwiseJust f l = loop [] l
 
 hexDigits : Vect 16 Char
 hexDigits = ['0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f']
+
 -- day 2
 public export
 digitToHex : Fin 16 -> Char
 digitToHex n = index n hexDigits
+
+-- day 3
+public export
+NTuple : (n : Nat) -> Type -> Type
+NTuple 0 _ = Void
+NTuple 1 _ = Void
+NTuple 2 t = (t,t)
+NTuple (S (S (S n))) t = Pair t (NTuple (S (S n)) t)
+
+-- day 3
+public export
+listToNTuple : (l : List t) -> {auto 0 p: LTE 2 (length l)} -> NTuple (length l) t
+listToNTuple {p = LTESucc (LTESucc _)} []  impossible
+listToNTuple {p = LTESucc (LTESucc _)} [x] impossible
+listToNTuple [x,y]   = (x,y)
+listToNTuple (x::rest@(_::_::_)) = (x,listToNTuple rest)
+
+-- day 3
+public export
+listToNTupleMaybe : (n : Nat) -> {auto 0 _: LTE 2 n} -> List t -> Maybe (NTuple n t)
+listToNTupleMaybe n l = case decEq (length l) n of
+                            Yes Refl => Just (listToNTuple l)
+                            No  _    => Nothing
+-- day 3
+public export
+vectToNTuple : (Vect n t) -> {auto 0 p: LTE 2 n} -> NTuple n t
+vectToNTuple {p = LTESucc (LTESucc _)} []  impossible
+vectToNTuple {p = LTESucc (LTESucc _)} [x] impossible
+vectToNTuple [x,y]   = (x,y)
+vectToNTuple (x::rest@(_::_::_)) = (x,vectToNTuple rest)
+
+-- day 3
+namespace ListToNTuple
+    export
+    cast : (l : List t) -> {auto 0 p : LTE 2 (length l)} -> NTuple (length l) t
+    cast = listToNTuple
+
+-- day 3
+namespace VectToNTuple
+    export
+    cast :  (Vect n t)-> {auto 0 p: LTE 2 n} -> NTuple n t
+    cast = vectToNTuple
+
+-- day 3
+public export
+listToVectMaybe : (n : Nat) -> List t ->  Maybe (Vect n t)
+listToVectMaybe n l = case decEq (length l) n of
+                        Yes Refl => Just (fromList l)
+                        No  _    => Nothing
+
+-- day 3
+namespace ChunksOfList
+    public export
+    chunksOf : ( n : Nat ) -> {auto 0 p : LTE 1 n } -> List t -> List (List t)
+    chunksOf n [] = []
+    chunksOf n l  = (take n l) :: chunksOf n (drop n l)
+
+-- day 3
+namespace ChunksOfVect
+    public export
+    chunksOf : ( n : Nat )  -> {auto 0 _ : LTE 1 n } -> List t -> List (Vect n t)
+    chunksOf n = (mapMaybe (listToVectMaybe n)) . (ChunksOfList.chunksOf n)
+
+-- day 3
+namespace ChunksOfNTuple
+    public export
+    chunksOf : ( n : Nat )  -> {auto 0 q : LTE 2 n } -> List t -> List (NTuple n t)
+    chunksOf n = (mapMaybe (listToNTupleMaybe n)) . (ChunksOfList.chunksOf n {p = lteSuccLeft q})

@@ -14,7 +14,7 @@ strToTurnDir "R" = R
 strToTurnDir _   = assert_total $ idris_crash "no parse"
 
 parseStep : String -> (TurnDir,Int)
-parseStep stepStr = (strToTurnDir $ substr 0 1 stepStr, parsePositiveCrash $ substr 1 (length stepStr) stepStr)
+parseStep stepStr = (strToTurnDir $ substr 0 1 stepStr, parseNonNegativeCrash $ substr 1 (length stepStr) stepStr)
 
 parseInput : String -> List (TurnDir,Int)
 parseInput cts = map parseStep $ forget $ Data.String.split (==',') $ trimSpaces cts
@@ -114,10 +114,6 @@ minimum1 : Ord a => List1 a -> a
 minimum1 = foldr1 min
 
 minimum' : Ord a => List a -> Maybe a
-{--
-minimum' [] = Nothing
-minimum' (x::xs)  = Just $ minimum1 (x:::xs)
---}
 minimum' l = minimum1 <$> fromList l
 
 

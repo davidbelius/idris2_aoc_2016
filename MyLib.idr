@@ -26,16 +26,17 @@ unpackToVect : String -> (n ** Vect n Char)
 unpackToVect s = let l = unpack s
                   in (length l ** fromList l)
 
--- day1
-public export
-parsePositiveCrash : String -> Int
-parsePositiveCrash lenStr = case (Data.String.parsePositive lenStr) of
-                              Just n  => n
-                              Nothing => assert_total $ idris_crash "no parse"
 -- Day 4
 public export
 parseNonNegative : String -> Maybe Int
 parseNonNegative = parsePositive
+
+-- day1
+public export
+parseNonNegativeCrash : String -> Int
+parseNonNegativeCrash s = case parseNonNegative s of
+                                 Just n  => n
+                                 Nothing => assert_total $ idris_crash "no parse"
 
 -- day 1
 -- Scanl for List input and List1 ouput

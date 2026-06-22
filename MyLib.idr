@@ -129,6 +129,14 @@ namespace VectToNTuple
     cast :  (Vect n t) -> {auto 0 p: LTE 2 n} -> NTuple n t
     cast = vectToNTuple
 
+
+public export
+partial
+nth : (n : Nat) -> {k : Nat} -> NTuple k t -> {auto 0 prf : LT n k} -> t
+nth {k=2} 0 (x, _) = x
+nth {k=2} 1 (_, y) = y
+nth {k = S (S (S _))} (S n) (_,y) = nth n y {prf = fromLteSucc prf}
+
 -- day 3
 public export
 listToVectMaybe : (n : Nat) -> List t ->  Maybe (Vect n t)
@@ -154,3 +162,26 @@ namespace ChunksOfNTuple
     public export
     chunksOf : ( n : Nat )  -> {auto 0 q : LTE 2 n } -> List t -> List (NTuple n t)
     chunksOf n = (mapMaybe (listToNTupleMaybe n)) . (ChunksOfList.chunksOf n {p = lteSuccLeft q})
+
+
+-- day 4
+public export
+data Result t = Ok t | Err String
+
+-- day 4
+public export
+isErr : Result t -> Bool
+isErr (Ok  _) = False
+isErr (Err _) = True
+
+-- day 4
+public export
+getErrMsg : Result t -> Maybe String
+getErrMsg (Err msg) = Just msg
+getErrMsg (Ok _)    = Nothing
+
+-- day 4
+public export
+getOk : Result t -> Maybe t
+getOk (Err _)  = Nothing
+getOk (Ok res) = Just res

@@ -11,25 +11,27 @@ import MyLib
 Checksum : Type
 Checksum = Vect 5 Char
 
-parseChecksum : String -> Maybe Checksum
+parseChecksum : String -> Result Checksum
 parseChecksum s = let (n ** v) = unpackToVect s
                    in case decEq n 7 of
-                        Yes Refl => Just $ init $ tail v
-                        No  _    => Nothing
+                        Yes Refl => Ok $ init $ tail v
+                        No  _    => Err "The checksum '\{s}' is not of the right length"
 
-parseLine : String -> Maybe (String, Int, Checksum)
+parseLine : String -> Result (String, Int, Checksum)
 parseLine line = let (name,rest)    = breakOnLast (=='-') line
                      (numStr,rest2) = break (=='[') rest                     
                   in case (parseNonNegative numStr, parseChecksum rest2) of
-                          (Nothing                , _                  )  => Nothing
-                          (_                      , Nothing            )  => Nothing
-                          (Just num               , Just checksum      )  => Just ( name, num, checksum)
+                          (Nothing                , _                  )  => Err "Could not parse room id '\{numStr}'"
+                          (_                      , Err msg            )  => Err $ "Could not parse checksum: \{msg}"
+                          (Just num               , Ok checksum        )  => Ok  (name, num, checksum)
 
-parseInput : String -> Maybe (List (String, Int, Checksum))
-parseInput cts = let res = map parseLine $ lines cts
-                  in case Nothing `elem` res of
-                          True  => Nothing
-                          False => Just $ mapMaybe id res
+parseInput : String -> Result (List (String, Int, Checksum))
+parseInput cts = let results = map parseLine $ lines cts
+                     errs    = mapMaybe getErrMsg results
+                     nonErrs = mapMaybe getOk results
+                  in case errs==[] of
+                        True  => Ok nonErrs
+                        False => Err $ "At least one parse error: " ++ (concat $ intersperse ". " errs)                         
 
 elemCounts : (Eq t, Ord t) => List t -> SortedMap t Int
 elemCounts l = foldl (\acc,elem => insertWith (+) elem 1 acc) empty l
@@ -49,20 +51,6 @@ checkChecksum (name,_,checksum) = case computeChecksum name of
                                     Nothing  => False
                                     Just chk => chk==checksum
 
-{--
-nth : (n : Nat) -> {k : Nat } -> NTuple k t -> {auto 0 prf : LT n k} -> t
-nth {k=2} 0 (x, _) = x
-nth {k=2} 1 (_, y) = y
-nth {k = S (S (S _))} 0 (x,_) = x
-nth {k = S (S (S _))} (S n) (_,y) = nth n y {prf = fromLteSucc prf}
-
-
-a : Int
-a = nth 2 {k=3} (the (Int,Int,Int) (1,2,3))
-
---}
-
-
 shiftLetter : Int -> Char -> Char
 shiftLetter n c = let k = (ord c) - (ord 'a')
                    in if 0<=k && k <= 25
@@ -78,8 +66,8 @@ main = do
     res <- readFile "day4_input.txt"
     case res of
         Right cts => case parseInput cts of
-                        Nothing => do putStrLn "Couldn't parse input"
-                        Just l  => do let validData = filter checkChecksum l
+                        Err err => do putStrLn "Couldn't parse input: \{err}"
+                        Ok l    => do let validData = filter checkChecksum l
                                       putStrLn $ show $ sum $ map (fst . snd) $ validData
                                       let decrypted = map (\(name,id,_) => (shiftCipher id name,id)) validData
                                       let cands = filter ((isInfixOf "object") . fst) decrypted

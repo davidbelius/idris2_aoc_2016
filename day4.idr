@@ -31,10 +31,7 @@ parseInput cts = let results = map parseLine $ lines cts
                      nonErrs = mapMaybe getOk results
                   in case errs==[] of
                         True  => Ok nonErrs
-                        False => Err $ "At least one parse error: " ++ (concat $ intersperse ". " errs)                         
-
-elemCounts : (Eq t, Ord t) => List t -> SortedMap t Int
-elemCounts l = foldl (\acc,elem => insertWith (+) elem 1 acc) empty l
+                        False => Err $ "At least one parse error: " ++ (concat $ intersperse ". " errs)
 
 charCounts : String -> SortedMap Char Int
 charCounts = elemCounts . unpack
@@ -59,7 +56,6 @@ shiftLetter n c = let k = (ord c) - (ord 'a')
 
 shiftCipher : Int -> String -> String
 shiftCipher n = pack . (map $ shiftLetter n) . unpack
-
 
 main : IO ()
 main = do

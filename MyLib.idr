@@ -4,6 +4,7 @@ import Data.List1
 import Data.Vect
 import Data.String
 import Decidable.Equality
+import Data.SortedMap
 
 -- Day 4
 public export
@@ -185,3 +186,8 @@ public export
 getOk : Result t -> Maybe t
 getOk (Err _)  = Nothing
 getOk (Ok res) = Just res
+
+-- day 4
+public export
+elemCounts : (Eq t, Ord t) => List t -> SortedMap t Int
+elemCounts l = foldl (\acc,elem => insertWith (+) elem 1 acc) empty l

@@ -183,3 +183,14 @@ getOk (Ok res) = Just res
 public export
 elemCounts : (Eq t, Ord t) => List t -> SortedMap t Int
 elemCounts l = foldl (\acc,elem => insertWith (+) elem 1 acc) empty l
+
+public export
+-- day 5
+trans3 : (0 _ : a = b) -> (0 _ : b = c) -> (0 _ : c = d) -> (a = d)
+trans3 eq1 eq2 eq3 = trans (trans eq1 eq2) eq3
+
+-- day 5
+public export
+restrict' : (n : Nat) -> { auto 0 p : NonZero n } -> Integer -> Fin n
+restrict' 0     _ impossible
+restrict' (S n) k = restrict n k
